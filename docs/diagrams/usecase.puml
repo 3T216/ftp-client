@@ -1,0 +1,29 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+left to right direction
+actor "Người dùng" as U
+actor "Máy chủ FTP" as S
+rectangle "FTP Client v1" #FFFFFF {
+  usecase "UC1 Đăng nhập\ntài khoản FTP" as UC1
+  usecase "UC2 Xem nội dung\nthư mục hiện tại" as UC2
+  usecase "UC3 Chuyển thư mục" as UC3
+  usecase "UC4 Tạo thư mục mới" as UC4
+  usecase "UC5 Upload một tệp" as UC5
+  usecase "UC6 Xóa một tệp" as UC6
+  usecase "Mở kênh dữ liệu\n(Passive Mode)" as P
+}
+U -- UC1
+U -- UC2
+U -- UC3
+U -- UC4
+U -- UC5
+U -- UC6
+UC2 ..> P : <<include>>
+UC5 ..> P : <<include>>
+UC1 -- S
+P -- S
+UC3 -- S
+UC4 -- S
+UC6 -- S
+@enduml

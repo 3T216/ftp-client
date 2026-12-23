@@ -1,0 +1,32 @@
+@startuml
+!include style.iuml
+actor "Người dùng" as U
+participant "CommandLineInterface" as UI
+participant "FtpClient" as C
+participant "ControlConnection" as K
+participant "TcpSocket\n(kênh dữ liệu)" as D
+participant "Máy chủ FTP" as S
+U -> UI : ls
+UI -> C : listDirectory()
+C -> K : execute("TYPE", "A")
+K -> S : TYPE A
+S --> K : 200 OK
+C -> K : execute("PASV")
+K -> S : PASV
+S --> K : 227 (h1,h2,h3,h4,p1,p2)
+C -> C : cổng = p1 × 256 + p2
+C -> D : connect(IP máy chủ, cổng)
+D -> S : Kết nối TCP
+C -> K : execute("LIST")
+K -> S : LIST
+S --> K : 150 (hoặc 125)
+loop đến khi máy chủ đóng kênh dữ liệu
+  S --> D : dữ liệu danh sách
+  D --> C : receive()
+end
+C -> D : close()
+C -> K : readReply()
+S --> K : 226 Transfer complete
+C --> UI : danh sách
+UI --> U : In danh sách
+@enduml

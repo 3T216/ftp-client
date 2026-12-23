@@ -1,0 +1,23 @@
+@startuml
+!include style.iuml
+actor "Người dùng" as U
+participant "CommandLineInterface" as UI
+participant "FtpClient" as C
+participant "ControlConnection" as K
+participant "Máy chủ FTP" as S
+U -> UI : delete tệp
+UI -> C : deleteFile(path)
+C -> K : execute("DELE", path)
+K -> S : DELE path
+alt Thành công
+  S --> K : 250 File removed
+  K --> C : FtpReply(250)
+
+  UI --> U : Đã xóa tệp
+else Máy chủ từ chối
+  S --> K : 550 No such file / No permission
+  K --> C : FtpReply(550)
+  C --> UI : ném ReplyError
+  UI --> U : Báo lỗi, phiên vẫn tiếp tục
+end
+@enduml

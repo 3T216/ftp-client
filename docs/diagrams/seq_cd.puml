@@ -1,0 +1,27 @@
+@startuml
+!include style.iuml
+actor "Người dùng" as U
+participant "CommandLineInterface" as UI
+participant "FtpClient" as C
+participant "ControlConnection" as K
+participant "Máy chủ FTP" as S
+U -> UI : cd thư_mục
+UI -> C : changeDirectory(path)
+C -> K : execute("CWD", path)
+K -> S : CWD path
+alt Thành công
+  S --> K : 250 Directory changed
+  K --> C : FtpReply(250)
+  UI -> C : currentDirectory()
+  C -> K : execute("PWD")
+  K -> S : PWD
+  S --> K : 257 "đường dẫn"
+  C --> UI : đường dẫn
+  UI --> U : In thư mục hiện tại
+else Máy chủ từ chối
+  S --> K : 550 No such directory
+  K --> C : FtpReply(550)
+  C --> UI : ném ReplyError
+  UI --> U : Báo lỗi, phiên vẫn tiếp tục
+end
+@enduml

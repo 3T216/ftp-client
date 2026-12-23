@@ -1,0 +1,20 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+left to right direction
+actor "Người dùng" as U
+rectangle "FTP Client" #FFFFFF {
+  rectangle "Giao diện\ndòng lệnh" as UI
+  rectangle "Bộ xử lý giao thức\n(kênh điều khiển)" as CPI
+  rectangle "Bộ truyền dữ liệu\n(kênh dữ liệu)" as CDTP
+}
+rectangle "Máy chủ FTP" #FFFFFF {
+  rectangle "Bộ xử lý giao thức\ncổng 21" as SPI
+  rectangle "Bộ truyền dữ liệu\ncổng do PASV cấp" as SDTP
+}
+U --> UI
+UI --> CPI
+UI --> CDTP
+CPI <--> SPI : lệnh / phản hồi\n(mở suốt phiên)
+CDTP <--> SDTP : danh sách, nội dung tệp\n(mở cho từng lần truyền)
+@enduml

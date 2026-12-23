@@ -1,0 +1,23 @@
+@startuml
+!include style.iuml
+actor "Người dùng" as U
+participant "CommandLineInterface" as UI
+participant "FtpClient" as C
+participant "ControlConnection" as K
+participant "Máy chủ FTP" as S
+U -> UI : mkdir thư_mục
+UI -> C : makeDirectory(path)
+C -> K : execute("MKD", path)
+K -> S : MKD path
+alt Thành công
+  S --> K : 257 "path" created
+  K --> C : FtpReply(257)
+
+  UI --> U : Đã tạo thư mục
+else Máy chủ từ chối
+  S --> K : 550 Directory exists / No permission
+  K --> C : FtpReply(550)
+  C --> UI : ném ReplyError
+  UI --> U : Báo lỗi, phiên vẫn tiếp tục
+end
+@enduml

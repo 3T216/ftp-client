@@ -1,0 +1,83 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+hide empty members
+package ui {
+  class CommandLineInterface {
+    - showProtocol_ : bool
+    - running_ : bool
+    + run(initialArguments)
+    - {static} commands() : vector<Command>
+    - execute(words)
+    - handleOpen(arguments)
+    - handleLogin(arguments)
+    - handleList(arguments)
+    - handleChangeDirectory(arguments)
+    - handleMakeDirectory(arguments)
+    - handleUpload(arguments)
+    - handleDelete(arguments)
+  }
+  class Console {
+    + readLine(prompt) : optional<string>
+    + readPassword(prompt) : optional<string>
+  }
+}
+package ftp {
+  class FtpClient {
+    - loggedIn_ : bool
+    + connect(host, port)
+    + login(user, password)
+    + currentDirectory() : string
+    + changeDirectory(path)
+    + makeDirectory(path)
+    + deleteFile(path)
+    + listDirectory() : string
+    + uploadFile(source, remoteName) : uint64
+    + quit()
+    - openPassiveDataConnection() : TcpSocket
+    - beginTransfer(verb, argument)
+    - finishTransfer()
+  }
+  class ControlConnection {
+    - buffer_ : string
+    - logger_ : ProtocolLogger
+    + open(host, port)
+    + close()
+    + sendCommand(verb, argument)
+    + readReply() : FtpReply
+    + execute(verb, argument) : FtpReply
+    - readLine() : string
+  }
+  class FtpReply <<struct>> {
+    + code : int
+    + lines : vector<string>
+    + isPreliminary() : bool
+    + isSuccess() : bool
+    + isIntermediate() : bool
+  }
+  class ReplyError <<exception>>
+  class ProtocolError <<exception>>
+}
+package net {
+  class TcpSocket {
+    - handle_ : SOCKET
+    + connect(host, port, timeoutMs)
+    + sendAll(data, size)
+    + receive(buffer, size) : size_t
+    + shutdownSend()
+    + close()
+    + peerAddress() : string
+  }
+  class NetworkError <<exception>>
+  class WinsockSession
+}
+CommandLineInterface *-- Console
+CommandLineInterface *-- FtpClient
+FtpClient *-- ControlConnection
+ControlConnection *-- TcpSocket : kênh điều khiển
+FtpClient ..> TcpSocket : kênh dữ liệu
+ControlConnection ..> FtpReply : tạo
+ControlConnection ..> ProtocolError : ném
+FtpClient ..> ReplyError : ném
+TcpSocket ..> NetworkError : ném
+@enduml

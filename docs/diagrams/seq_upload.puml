@@ -1,0 +1,38 @@
+@startuml
+!include style.iuml
+actor "Người dùng" as U
+participant "CommandLineInterface" as UI
+participant "FtpClient" as C
+participant "ControlConnection" as K
+participant "TcpSocket\n(kênh dữ liệu)" as D
+participant "Máy chủ FTP" as S
+U -> UI : put tệp [tên mới]
+UI -> UI : Kiểm tra và mở tệp trên máy
+UI -> C : uploadFile(source, remoteName)
+C -> K : execute("TYPE", "I")
+K -> S : TYPE I
+S --> K : 200 OK
+C -> K : execute("PASV")
+K -> S : PASV
+S --> K : 227 (h1,h2,h3,h4,p1,p2)
+C -> D : connect(IP máy chủ, cổng)
+D -> S : Kết nối TCP
+C -> K : execute("STOR", remoteName)
+K -> S : STOR remoteName
+S --> K : 150 (hoặc 125)
+loop đến hết tệp
+  C -> D : sendAll(khối 64 KB)
+  D -> S : dữ liệu
+end
+C -> D : shutdownSend(), close()
+C -> K : readReply()
+alt Lưu thành công
+  S --> K : 226 Transfer complete
+  C --> UI : số byte đã gửi
+  UI --> U : Đã tải lên
+else Lỗi (hết dung lượng, bị ngắt...)
+  S --> K : 4yz / 5yz
+  C --> UI : ném ReplyError
+  UI --> U : Báo lỗi
+end
+@enduml

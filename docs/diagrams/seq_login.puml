@@ -1,0 +1,31 @@
+@startuml
+!include style.iuml
+actor "Người dùng" as U
+participant "CommandLineInterface" as UI
+participant "FtpClient" as C
+participant "ControlConnection" as K
+participant "Máy chủ FTP" as S
+U -> UI : open host [port]
+UI -> C : connect(host, port)
+C -> K : open(host, port)
+K -> S : Kết nối TCP cổng 21
+S --> K : 220 Service ready
+UI -> U : Hỏi tài khoản, mật khẩu
+U --> UI : user, password
+UI -> C : login(user, password)
+C -> K : execute("USER", user)
+K -> S : USER user
+S --> K : 331 Need password
+C -> K : execute("PASS", password)
+K -> S : PASS password
+alt Đúng mật khẩu
+  S --> K : 230 Logged in
+  K --> C : FtpReply(230)
+  UI --> U : Đăng nhập thành công
+else Sai tài khoản hoặc mật khẩu
+  S --> K : 530 Not logged in
+  K --> C : FtpReply(530)
+  C --> UI : ném ReplyError
+  UI --> U : Báo lỗi, cho phép login lại
+end
+@enduml

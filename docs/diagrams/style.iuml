@@ -1,0 +1,27 @@
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam dpi 170
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+skinparam roundcorner 6
+skinparam sequence {
+  ParticipantBackgroundColor #E8F1F2
+  ParticipantBorderColor #13505B
+  LifeLineBorderColor #8A9A9D
+  ActorBorderColor #13505B
+}
+skinparam class {
+  BackgroundColor #E8F1F2
+  BorderColor #13505B
+}
+skinparam usecase {
+  BackgroundColor #E8F1F2
+  BorderColor #13505B
+}
+skinparam rectangle {
+  BackgroundColor #E8F1F2
+  BorderColor #13505B
+}
+hide footbox
+skinparam packageStyle rectangle

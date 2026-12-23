@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+hide members
+hide circle
+left to right direction
+rectangle "ui" #FFFFFF {
+  class CommandLineInterface
+  class Console
+}
+rectangle "ftp" #FFFFFF {
+  class FtpClient
+  class ControlConnection
+  class FtpReply
+}
+rectangle "net" #FFFFFF {
+  class TcpSocket
+}
+CommandLineInterface *-- Console
+CommandLineInterface *-- FtpClient
+FtpClient *-- ControlConnection
+ControlConnection ..> FtpReply
+ControlConnection *-- TcpSocket : kênh điều khiển
+FtpClient ..> TcpSocket : kênh dữ liệu
+@enduml
